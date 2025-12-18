@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Django
+*.log
+staticfiles/
+media/
+
+# Env & local
+.env
+.venv/
+venv/
+
+# IDE
+.idea/
+.vscode/
+
+# Docker
+postgres_data/
+
+

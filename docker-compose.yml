@@ -1,0 +1,38 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: docker/django/Dockerfile
+    command: ["bash", "/app/docker/django/entrypoint.sh"]
+    ports:
+      - "8000:8000"
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.production
+      DJANGO_DEBUG: "${DJANGO_DEBUG:-False}"
+      DJANGO_SECRET_KEY: "${DJANGO_SECRET_KEY}"
+      POSTGRES_DB: "${POSTGRES_DB:-legal-ai}"
+      POSTGRES_USER: "${POSTGRES_USER:-alpha}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-alpha}"
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+    depends_on:
+      - db
+    volumes:
+      - .:/app
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:-legal-ai}"
+      POSTGRES_USER: "${POSTGRES_USER:-alpha}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-alpha}"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+volumes:
+  postgres_data:
+
+

@@ -1,0 +1,35 @@
+name: Legal AI Platform
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  CI-CD:
+    runs-on: ubuntu-latest
+    env:
+      DJANGO_DEBUG: "False"
+      DJANGO_SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
+      POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
+      POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+    
+    steps:
+      - name: Code-Checkout
+        uses: actions/checkout@v3
+
+      - name: Server Update
+        run: sudo apt update
+
+      - name: Docker Compose Build
+        run: docker compose -f docker-compose.yml build
+
+      - name: Docker Compose Down
+        run: docker compose -f docker-compose.yml down || true
+
+      - name: Docker Compose Up
+        run: docker compose -f docker-compose.yml up -d
+
+      - name: Docker Clean Up
+        run: docker system prune -f
